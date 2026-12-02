@@ -1,0 +1,40 @@
+% Insert with \input{Model_Verification}. Uses standard LaTeX.
+\section{Model verification}
+\label{sec:rtm-model-verification}
+
+The verification run of 1 December 2026 passed all 43 test cases with the revised charging and mission-fuel inputs.
+
+
+Verification examined whether the discrete-event simulation implements the stated operating rules for Rotterdam The Hague Airport. Individual components were first tested with inputs for which the result could be calculated independently, such as the travel time along a single taxiway segment. Integration tests then exercised interactions on the airport network, including the effect of a hydrogen safety zone on stand access and the service road. Finally, complete simulator runs used controlled schedules to check aircraft movements, energy deliveries and the order of turnaround activities. The checks used the exported event times and quantities so that an incorrect sequence could be detected even when the final departure time appeared plausible.
+
+Table~\ref{tab:rtm-model-verification} presents selected tests from the 40/16~m model revision. The submitted tests also check gate allocation, paired demand generation and the statistical analysis. The July schedule check preserves the retained 135-minute ground interval and checks the configured 65-minute window for added hydrogen visits and 45-minute window for added regional electric or hybrid visits. In the vehicle utilisation check, 72 idle minutes within the 720-minute operating window give 90\% utilisation. Verification establishes agreement with the specified model rules. Operational validation against measured turnaround times and delays is a separate question.
+
+\begin{table}[htbp]
+\centering
+\caption{Selected verification tests for the mixed-fleet turnaround model.}
+\label{tab:rtm-model-verification}
+\begingroup
+\small
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}p{.15\linewidth}p{.21\linewidth}p{.24\linewidth}p{.25\linewidth}p{.07\linewidth}@{}}
+\hline
+\textbf{Criterion} & \textbf{Test inputs} & \textbf{Expected outcome} & \textbf{Observed outcome} & \textbf{Status} \\
+\hline
+Taxi motion & 1,000~m straight segment; 36~km/h limit; start and end at rest. & Accelerate at 0.4~m/s$^2$, cruise, then brake at 0.5~m/s$^2$. Travel time is 122.5~s. & Calculated time and integrated distance matched 122.5~s and 1,000~m. & Pass \\
+\hline
+Hydrogen zone by phase & On-stand and remote service at the reference diameters. & Outer phases use a 20~m radius and restrict one entry node. Transfer uses an 8~m radius and releases that node. & Both event logs recorded all six phases with the expected radii and node counts. & Pass \\
+\hline
+Depot access & Open a zone at A1 or B1. Test diameters immediately below and at 50~m. & At A1 the trailer-parking link closes at 50~m and reopens during transfer. At B1 it stays open. & Route requests and logged closures agreed at 49.99 and 50~m in both directions. & Pass \\
+\hline
+Hydrogen delivery & A 1,500~kg request; 1,000~kg per trailer; 84~kg/min. & Mobile service requires two deliveries. Fixed service can dispense the full quantity in one visit. & Mobile deliveries were 1,000 and 500~kg. Fixed service delivered 1,500~kg without a truck mission. & Pass \\
+\hline
+Hybrid charging and fuel & 100 and 400~km missions, 1,000~kWh usable, 20\% arrival SOC. & At 100~km: 550~kWh, zero SAF and 61.25\% target. At 400~km: 1,000~kWh, 844~kg SAF and 95\% target. & Both concepts delivered the requested energy and reached the target. On the 400~km mission, SAF transfer began after charging ended. & Pass \\
+\hline
+Remote stand capacity & Several remote visits under random and safety-aware gate assignment. & Only one aircraft can hold RH1. Each aircraft must leave the stand before release and return to its gate. & Reservation intervals did not overlap. Each visit had one return leg via the exit junction. & Pass \\
+\hline
+Seed reproducibility & Repeat the same flight schedule and simulation seed with two Python hash seeds. & Event ordering and reported outcomes should be reproducible. & Aircraft, energy, gate-plan, truck, taxi and summary records matched row for row. & Pass \\
+\hline
+\end{tabular}
+\endgroup
+\end{table}

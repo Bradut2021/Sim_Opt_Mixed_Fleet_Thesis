@@ -1,0 +1,392 @@
+{
+  "simulation": {
+    "duration_hours": 18,
+    "start_time": "06:00:00",
+    "scenario": "on-stand",
+    "constraint_poll_interval_min": 0.1,
+    "random_seed": 42
+  },
+  "input_files": {
+    "airport_layout": "airport_h2_loop.xlsx",
+    "airport_gates": "airport_h2_loop.xlsx"
+  },
+  "airport_movement": {
+    "layout_sheet": "network_edges",
+    "gates_sheet": "gates",
+    "arrival_node": "RWY24",
+    "departure_node": "RWY06",
+    "default_edge_speed_kph": 36,
+    "taxi_turns_sheet": "taxi_turns",
+    "taxi_dynamics": {
+      "acceleration_mps2": 0.4,
+      "braking_mps2": 0.5,
+      "lateral_acceleration_mps2": 0.92,
+      "default_turn_radius_m": 30
+    },
+    "service_nodes_sheet": "service_nodes",
+    "service_edges_sheet": "service_edges",
+    "service_segment_length_m": 25,
+    "node_clearance_min": 0
+  },
+  "safety_zones": {
+    "hydrogen": {
+      "outer_diameter_m": 40,
+      "refueling_diameter_m": 16,
+      "service_road_reference_offset_m": [
+        0,
+        -10
+      ],
+      "phase_durations_min": {
+        "connection": 2.5,
+        "initial_purging": 1.5,
+        "chill-down": 1,
+        "final_purging": 1.5,
+        "disconnection": 2.5
+      },
+      "on_stand_diameter_limits_m": {
+        "C1": 40,
+        "D1": 40
+      },
+      "service_road_blocking_gate_ids": [
+        "A1"
+      ],
+      "service_road_blocking_min_diameter_m": 50,
+      "service_road_blocked_depot_ids": [
+        "TRAILER_PARKING"
+      ]
+    },
+    "electric_diameter_m": 0
+  },
+  "remote_service": {
+    "hydrogen_stand_id": "RH1",
+    "hydrogen_exit_clear_node": "H2_JUNCTION_E",
+    "hydrogen_refueling_rate_kg_per_min": 84,
+    "fixed_charging_power_kw": {
+      "A1": 3000,
+      "A2": 3000,
+      "A3": 3000
+    },
+    "e9x_charging_power_kw": 15000,
+    "e9x_buffer_gate_id": "A2"
+  },
+  "elysian_e9x": {
+    "battery_capacity_kwh": 11563.2,
+    "departure_soc_pct": 95,
+    "seats": 90,
+    "minimum_soc_pct": 5,
+    "electric_range_km": 750
+  },
+  "turnaround": {
+    "passenger_deboarding": {
+      "distribution": "triangular",
+      "minimum": 9,
+      "mode": 10,
+      "maximum": 12.5
+    },
+    "passenger_boarding": {
+      "distribution": "triangular",
+      "minimum": 14,
+      "mode": 15,
+      "maximum": 18.75
+    },
+    "remaining_operations_time_min": 0,
+    "hydrogen_ground_tasks_by_code": {
+      "C": {
+        "galley_service_min": {
+          "distribution": "triangular",
+          "minimum": 14,
+          "mode": 15,
+          "maximum": 18.75
+        },
+        "cabin_cleaning_min": {
+          "distribution": "triangular",
+          "minimum": 10,
+          "mode": 11,
+          "maximum": 13.75
+        },
+        "unloading_min": {
+          "distribution": "triangular",
+          "minimum": 5,
+          "mode": 6,
+          "maximum": 7.5
+        },
+        "loading_min": {
+          "distribution": "triangular",
+          "minimum": 15,
+          "mode": 16,
+          "maximum": 20
+        }
+      }
+    },
+    "parallel_handling_by_code": {
+      "A": {
+        "critical_path_total_min": {
+          "distribution": "triangular",
+          "minimum": 19,
+          "mode": 20,
+          "maximum": 25
+        },
+        "stairs_attach_min": 1,
+        "stairs_remove_min": 1
+      },
+      "B": {
+        "critical_path_total_min": {
+          "distribution": "triangular",
+          "minimum": 29,
+          "mode": 30,
+          "maximum": 37.5
+        },
+        "stairs_attach_min": 1,
+        "stairs_remove_min": 1
+      },
+      "C": {
+        "critical_path_total_min": {
+          "distribution": "triangular",
+          "minimum": 39,
+          "mode": 40,
+          "maximum": 50
+        },
+        "stairs_attach_min": 1,
+        "stairs_remove_min": 1
+      }
+    },
+    "hydrogen_passenger_by_code": {
+      "A": {
+        "passenger_deboarding": {
+          "distribution": "triangular",
+          "minimum": 4,
+          "mode": 5,
+          "maximum": 6.25
+        },
+        "passenger_boarding": {
+          "distribution": "triangular",
+          "minimum": 6.5,
+          "mode": 7.5,
+          "maximum": 9.375
+        }
+      },
+      "B": {
+        "passenger_deboarding": {
+          "distribution": "triangular",
+          "minimum": 6.5,
+          "mode": 7.5,
+          "maximum": 9.375
+        },
+        "passenger_boarding": {
+          "distribution": "triangular",
+          "minimum": 10.25,
+          "mode": 11.25,
+          "maximum": 14.0625
+        }
+      },
+      "C": {
+        "passenger_deboarding": {
+          "distribution": "triangular",
+          "minimum": 10.25,
+          "mode": 11.25,
+          "maximum": 14.0625
+        },
+        "passenger_boarding": {
+          "distribution": "triangular",
+          "minimum": 16.5,
+          "mode": 17.5,
+          "maximum": 21.875
+        }
+      }
+    },
+    "handling_code_by_model": {
+      "Heart ES-36, electric mission": "B",
+      "Heart ES-36, hybrid mission": "B"
+    }
+  },
+  "on_stand_trucks": {
+    "dispatch_policy": "fifo",
+    "print_missions": true,
+    "fleets": {
+      "saf": {
+        "count": 2,
+        "depot_id": "TRAILER_PARKING",
+        "depot_capacity": 1,
+        "capacity_kg": 12000,
+        "delivery_rate_kg_per_min": 900,
+        "depot_refill_rate_kg_per_min": 1800,
+        "vehicle_overrides": {
+          "SAF_02": {
+            "delivery_rate_kg_per_min": 900
+          }
+        },
+        "trailers": {
+          "count": 4,
+          "swap_time_min": 5,
+          "offsite_refill_time_min": 100,
+          "refill_capacity": 4
+        },
+        "replenish_below_fraction": 0.3
+      },
+      "hydrogen": {
+        "count": 2,
+        "depot_id": "TRAILER_PARKING",
+        "depot_capacity": 2,
+        "capacity_kg": 3000,
+        "delivery_rate_kg_per_min": 84,
+        "depot_refill_rate_kg_per_min": 240,
+        "trailers": {
+          "count": 4,
+          "swap_time_min": 5,
+          "offsite_refill_time_min": 105.714286,
+          "refill_capacity": 4
+        },
+        "replenish_below_fraction": 0.3
+      },
+      "electric": {
+        "count": 4,
+        "depot_id": "TRAILER_PARKING",
+        "depot_capacity": 4,
+        "capacity_kwh": 1000,
+        "charging_power_kw": 2000,
+        "depot_charging_power_kw": 2000,
+        "replenish_below_fraction": 0.3
+      }
+    },
+    "platform_parking_id": "PLATFORM_PARKING"
+  },
+  "electric_charging": {
+    "model": "raf_cpcv",
+    "transition_soc": 0.8,
+    "max_target_soc": 1,
+    "default_max_c_rate": 1.5,
+    "profile_sample_interval_min": 1,
+    "aircraft_defaults": {},
+    "termination_c_rate": 0.02
+  },
+  "gate_assignment": {
+    "policy": "safety_aware",
+    "planning_window_hours": 4,
+    "score_normalisation": "block_time",
+    "score_clip": true,
+    "score_weights": {
+      "gate_wait": 0.2,
+      "taxi": 0.05,
+      "hydrogen": 0.3,
+      "service_road": 0.1,
+      "charger": 0.15,
+      "resource": 0.2
+    }
+  },
+  "schedule_generation": {
+    "enabled": true,
+    "source_workbook": "Aircraft 2025 Bradut.xlsx",
+    "source_sheet": "Incl Scheduledlocal",
+    "source_date": "2025-09-11",
+    "profile": "baseline",
+    "aircraft_profiles_file": "aircraft_mission_profiles.csv",
+    "destinations_file": "mission_destinations.csv",
+    "fleet_shares": {
+      "hydrogen": 0.18,
+      "electric_based": 0.2
+    },
+    "swap_excel_datetime_day_month": true,
+    "battery_fraction_within_electric_based": 0.5,
+    "higher_share": {
+      "single_aisle_hydrogen_share": 0.6,
+      "regional_electric_based_share": 0.75,
+      "growth_battery_fraction": 0.5,
+      "growth_hydrogen_fraction": 0.0
+    },
+    "turnaround_growth_fraction": 0.35,
+    "growth_window": [
+      "09:00",
+      "21:00"
+    ],
+    "minimum_added_movement_spacing_min": 3,
+    "growth_ground_time_min": {
+      "hydrogen": 65,
+      "electric": 45,
+      "hybrid": 45
+    },
+    "growth_aircraft_key": {
+      "hydrogen": "H2-F150",
+      "electric": "HEART-E",
+      "hybrid": "HEART-H"
+    },
+    "growth_destination_pool": {
+      "hydrogen": [
+        "NDR",
+        "AHU",
+        "DBV",
+        "SPU",
+        "ALC",
+        "BCN",
+        "IBZ",
+        "AGP",
+        "VLC",
+        "FAO",
+        "LIS",
+        "TNG",
+        "SVQ"
+      ],
+      "electric": [
+        "BRU",
+        "DUS"
+      ],
+      "hybrid": [
+        "FRA",
+        "HAM",
+        "LCY",
+        "STN",
+        "BGY"
+      ]
+    },
+    "retained_proxy_rule": "distance_for_unlisted",
+    "regional_proxy_limit_km": 1080,
+    "distance_proxy_keys": {"regional": "SAF100", "single_aisle": "SAF189"},
+    "rotorcraft_patterns": [
+      "AS-355", "AW-139", "Eurocopter", "EC-135", "Airbus H160", "Bell BH-407",
+      "Enstrom EH-480", "Robinson R-44"
+    ],
+    "existing_aircraft_rules": [
+      {
+        "pattern": "Boeing B737",
+        "key": "SAF189",
+        "market": "single_aisle"
+      },
+      {
+        "pattern": "Airbus A320",
+        "key": "SAF180",
+        "market": "single_aisle"
+      },
+      {
+        "pattern": "Airbus A321",
+        "key": "SAF232",
+        "market": "single_aisle"
+      },
+      {
+        "pattern": "Embraer ERJ-190",
+        "key": "SAF100",
+        "market": "regional"
+      }
+    ],
+    "hydrogen_replacement_key": {
+      "single_aisle": "H2-F150",
+      "regional": "H2-Z100"
+    },
+    "route_distance_multiplier": 1.076,
+    "airborne_fixed_allowance_min": 20,
+    "total_taxi_allowance_min": 15,
+    "mission_consumption_multiplier": 1,
+    "saf_lhv_mj_per_kg": 43,
+    "hydrogen_lhv_mj_per_kg": 120,
+    "mobile_service_capacity": {
+      "saf_kg": 12000,
+      "electric_kwh": 1000
+    },
+    "allow_seat_capacity_reduction": true,
+    "temporal_spread": {
+      "period_minutes": 240
+    },
+    "aircraft_mode": "heart_only",
+    "elysian_flights": 2,
+    "elysian_study_range_km": 750,
+    "scheduled_departure_cutoff": "21:00"
+  }
+}

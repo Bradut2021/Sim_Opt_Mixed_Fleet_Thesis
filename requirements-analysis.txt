@@ -1,0 +1,4 @@
+# Additional packages for the thesis analysis; core model dependencies
+# are already provided by the project's normal Python environment.
+scipy==1.18.1
+matplotlib>=3.11,<4
