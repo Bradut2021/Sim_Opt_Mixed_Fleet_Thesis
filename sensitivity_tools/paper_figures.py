@@ -246,7 +246,7 @@ def morris_summary(ms, out):
             ax.text(
                 j,
                 i,
-                "â€“" if pd.isna(v) else f"{v:.1f}",
+                "N/A" if pd.isna(v) else f"{v:.1f}",
                 ha="center",
                 va="center",
                 fontsize=7.3,
