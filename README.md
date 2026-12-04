@@ -22,15 +22,17 @@ The thesis figures are in `paper_figures` under the study folder. The main numer
 
 ## Reproduce Appendix F
 
-After the study stages, reference diagnostics and reference figures have finished, run the following command from the repository root in the same PowerShell session.
+After the study stages and reference diagnostics have finished, run the following command from the repository root in the same PowerShell session.
 
 ```powershell
 python "Code Appendix F.py" $study "$study/appendix_f"
 ```
 
-The script reads the completed reference replications, diagnostics, local sensitivity tables, Morris screening and Latin hypercube results. Keep `main/raw_runs` until Appendix F is complete. It uses the matched flight records for the one-, two- and three-tractor comparison.
+The script writes `Appendix_F.tex`, seven PDF figures and `classified_designs.csv` in `$study/appendix_f`. The chapter covers the six paired reference days, resource use and the hydrogen time budget, local sensitivity, and the designs meeting the operational conditions. Keep the matched flight archives in `main/raw_runs` for the one-, two- and three-tractor comparison.
 
-The `appendix_f` folder under the study contains the chapter source (`Appendix_F.tex`), its two figures (`F_interaction.pdf` and `F_resources.pdf`) and the classified design table (`classified_designs.csv`).
+- `F_interaction.pdf` and `F_resources.pdf` show the hydrogen flow and safety-zone interaction and the resource-count experiments.
+- `F_local_hydrogen.pdf`, `F_local_charging.pdf`, `F_local_resources.pdf`, `F_local_planning.pdf` and `F_local_weights.pdf` show all 22 local factor sweeps. Each point is the mean paired change from the reference setting in `main/tables/sweeps_summary.csv`. These figures omit bootstrap intervals.
+- The script reads `global/lhs/*/design_outcomes.csv` to report the acceptance counts, median inputs for passing and failing settings, and the three lowest-delay passing designs per concept. Among settings passing both concepts, it identifies the one with the smallest maximum of the two mean regular delays.
 
 ## Verify the submission
 
