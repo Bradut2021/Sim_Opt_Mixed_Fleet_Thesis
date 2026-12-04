@@ -33,17 +33,20 @@ plt.rcParams.update(
 )
 
 
-def table(caption, cols, rows, align):
+def table(caption, cols, rows, align, label=None, group_header=None):
     head = (
         r"\begin{table}[!htbp]\centering\small\caption{"
         + caption
-        + r"}\begin{tabular}{@{}"
+        + "}"
+        + (rf"\label{{{label}}}" if label else "")
+        + r"\begin{tabular}{@{}"
         + align
         + r"@{}}\hline"
     )
     return "\n".join(
         [
             head,
+            *([group_header] if group_header else []),
             " & ".join(cols) + r"\\ \hline",
             *[" & ".join(map(str, row)) + r"\\" for row in rows],
             r"\hline\end{tabular}\end{table}",
@@ -59,6 +62,178 @@ def figure(file, caption):
         + caption
         + r"}\end{figure}"
     )
+
+
+LOCAL_SWEEPS = {
+    "hydrogen": ("Hydrogen service and traffic", [
+        ("h2_rate", "Transfer rate (kg/min)", "hydrogen_turnaround"),
+        ("h2_phase_scale", "Non-transfer phase multiplier", "hydrogen_turnaround"),
+        ("safety_diameter", "Outer safety diameter (m)", "non_hydrogen_safety_wait"),
+        ("growth_h2_share", "Hydrogen share of added visits (%)", "all_large_delay"),
+    ]),
+    "charging": ("Charging infrastructure", [
+        ("mobile_power", "Mobile charging power (MW)", "electric_energy_extension"),
+        ("mobile_capacity", "Usable charger capacity (MWh)", "electric_energy_extension"),
+        ("fixed_power", "Fixed charging power (MW)", "electric_energy_extension"),
+        ("fixed_charger_gates", "Fixed charging stands", "electric_gate_wait"),
+    ]),
+    "resources": ("Ground-service fleets", [
+        ("mobile_chargers", "Mobile charger count", "all_large_delay"),
+        ("h2_tractors", "Hydrogen tractor count", "hydrogen_mobile_wait"),
+        ("trailers", "Hydrogen trailer count", "hydrogen_mobile_wait"),
+        ("saf_trucks", "SAF tractor count", "all_delay_regular"),
+    ]),
+    "planning": ("Handling and stand planning", [
+        ("handling_shift", "Handling-time shift (min)", "hydrogen_turnaround"),
+        ("planning_window", "Planning window (h)", "all_delay_regular"),
+        ("gate_buffer", "Stand clearance buffer (min)", "all_delay_regular"),
+        ("safety_buffer", "Planning safety margin (min)", "non_hydrogen_safety_wait"),
+    ]),
+    "weights": ("Stand-assignment score weights", [
+        ("weight_gate_wait", "Gate wait weight", "all_delay_regular"),
+        ("weight_taxi", "Taxi time weight", "all_delay_regular"),
+        ("weight_hydrogen", "Hydrogen safety weight", "all_delay_regular"),
+        ("weight_service_road", "Service road weight", "all_delay_regular"),
+        ("weight_charger", "Charger preservation weight", "all_delay_regular"),
+        ("weight_resource", "Energy-resource delay weight", "all_delay_regular"),
+    ]),
+}
+
+OUTCOMES = {
+    "all_delay_regular": "Regular delay (min)",
+    "all_large_delay": "Severe disruptions per day",
+    "hydrogen_turnaround": "Hydrogen turnaround (min)",
+    "hydrogen_mobile_wait": "Hydrogen mobile-service wait (min)",
+    "non_hydrogen_safety_wait": "Non-hydrogen safety wait (min)",
+    "electric_gate_wait": "Electric stand wait (min)",
+    "electric_energy_extension": "Electric-service extension (min)",
+}
+UNIT_SCALES = {"growth_h2_share": 100, "mobile_power": .001, "fixed_power": .001,
+               "mobile_capacity": .001}
+
+
+def local_figures(sweeps, destination):
+    """Plot the paired mean change at each tested setting."""
+    figures = []
+    for group, (title, panels) in LOCAL_SWEEPS.items():
+        nrows = len(panels) // 2
+        fig, axes = plt.subplots(nrows, 2, figsize=(7.1, 1.9 * nrows + .65))
+        handles = {}
+        for ax, (factor, xlabel, metric) in zip(axes.flat, panels):
+            data = sweeps.loc[(sweeps.factor == factor) & (sweeps.metric == metric)]
+            expected = {"mobile", "fixed"}
+            if factor.startswith("mobile_") or factor in {"h2_tractors", "trailers"}:
+                expected = {"mobile"}
+            elif factor.startswith("fixed_"):
+                expected = {"fixed"}
+            if (set(data["mode"]) != expected or data.duplicated(["mode", "value"]).any()
+                    or not np.isfinite(data[["value", "paired_change"]]).all().all()):
+                raise ValueError(f"Incomplete or duplicated local results for {factor}/{metric}")
+            scale = UNIT_SCALES.get(factor, 1)
+            for mode, color, marker, style in [
+                ("mobile", "#ce4c12", "o", "-"), ("fixed", "#106d86", "s", "--")
+            ]:
+                series = data.loc[data["mode"] == mode].sort_values("value")
+                if series.empty:
+                    continue
+                line, = ax.plot(series.value * scale, series.paired_change, color=color,
+                                marker=marker, linestyle=style, markersize=4, linewidth=1.1,
+                                markerfacecolor="white" if mode == "mobile" else color)
+                handles[mode.title()] = line
+            ticks = np.sort(data.value.unique()) * scale
+            labels = [f"{value:.3g}" for value in ticks]
+            crowded = np.min(np.diff(ticks)) / np.ptp(ticks) < .07 if len(ticks) > 1 else False
+            ax.set_xticks(ticks, labels, rotation=28 if crowded else 0)
+            ax.tick_params(labelsize=8)
+            ax.set_xlabel(xlabel, fontsize=9)
+            ax.set_title(OUTCOMES[metric], fontsize=10, fontweight="bold")
+            ax.axhline(0, color="0.55", linewidth=.7, zorder=0)
+            ax.grid(axis="y", alpha=.18)
+        labels = [label for label in ("Mobile", "Fixed") if label in handles]
+        fig.legend([handles[label] for label in labels], labels, loc="upper center",
+                   ncol=2, frameon=False, fontsize=9)
+        fig.tight_layout(rect=(0, 0, 1, .95), h_pad=2.2, w_pad=1.6)
+        name = f"F_local_{group}.pdf"
+        fig.savefig(destination / name, bbox_inches="tight")
+        plt.close(fig)
+        figures.append(figure(name, f"{title}. Points show mean changes from the reference setting."))
+    return figures
+
+
+def passing_designs(designs, destination):
+    """Classify joint settings and rank passing designs within each concept."""
+    modes = ("mobile", "fixed")
+    passes = {m: designs[f"{m}_meets_limits"] for m in modes}
+    mobile, fixed = (passes[m] for m in modes)
+    both = mobile & fixed
+    classes = np.select([both, mobile, fixed], ["Both pass", "Mobile only", "Fixed only"],
+                        default="Neither")
+    designs.assign(outcome_class=classes).to_csv(destination / "classified_designs.csv", index=False)
+    counts = pd.Series(classes).value_counts()
+    text = [
+        r"\section{Designs meeting the operational conditions}\label{appf:passing-designs}",
+        f"Mean regular delay must be at most 15 minutes and severe or unfinished visits must average "
+        f"less than one per day. Of {len(designs)} settings, {mobile.sum()} passed under mobile and "
+        f"{fixed.sum()} under fixed. {both.sum()} passed under both, "
+        f"{counts.get('Mobile only', 0)} under mobile alone, {counts.get('Fixed only', 0)} under "
+        f"fixed alone and {counts.get('Neither', 0)} under neither.",
+    ]
+    rows = []
+    for field, label, scale, digits, applicable in [
+        ("growth_h2_share", r"Hydrogen share of added visits (\%)", 100, 1, modes),
+        ("h2_rate", "Hydrogen transfer rate (kg/min)", 1, 1, modes),
+        ("handling_shift", "Handling duration shift (min)", 1, 1, modes),
+        ("mobile_chargers", "Mobile chargers", 1, 1, ("mobile",)),
+        ("mobile_power", "Power per mobile charger (MW)", .001, 2, ("mobile",)),
+        ("mobile_capacity", "Capacity per mobile charger (MWh)", .001, 2, ("mobile",)),
+        ("trailers", "Hydrogen trailers", 1, 1, ("mobile",)),
+        ("fixed_charger_gates", "Equipped stands", 1, 1, ("fixed",)),
+    ]:
+        row = [label]
+        for mode in modes:
+            for mask in (passes[mode], ~passes[mode]):
+                values = designs.loc[mask, field]
+                row.append(f"{values.median() * scale:.{digits}f}" if mode in applicable and len(values) else "--")
+        rows.append(row)
+    headers = ["Input"] + [
+        f"{name.title()} ({count})" for mode in modes
+        for name, count in (("pass", passes[mode].sum()), ("fail", (~passes[mode]).sum()))
+    ]
+    text.append(table("Median inputs among passing and failing settings.", headers, rows,
+                      "lrrrr", label="tab:appf-pass-medians",
+                      group_header=r" & \multicolumn{2}{c}{Mobile} & \multicolumn{2}{c}{Fixed}\\"))
+    rows = []
+    for mode in modes:
+        delay = f"{mode}_all_delay_regular"
+        best = designs.loc[passes[mode]].sort_values([delay, "design_id"]).head(3)
+        if mode == "mobile" and not best.empty:
+            first = best.iloc[0]
+            text.append(f"The lowest-delay passing mobile setting, {first.design_id}, used "
+                        f"{int(first.h2_tractors)} hydrogen tractors and {int(first.trailers)} "
+                        f"hydrogen trailers. Its handling duration shift was {first.handling_shift:.1f} minutes.")
+        for _, entry in best.iterrows():
+            if mode == "mobile":
+                equipment = (f"{int(entry.mobile_chargers)} units, {entry.mobile_power / 1000:.2f} MW, "
+                             f"{entry.mobile_capacity / 1000:.2f} MWh")
+            else:
+                equipment = f"{int(entry.fixed_charger_gates)} stands, {entry.fixed_power / 1000:.2f} MW"
+            rows.append([mode.title(), entry.design_id, equipment, f"{entry.h2_rate:.1f}",
+                         f"{100 * entry.growth_h2_share:.1f}", f"{entry[delay]:.2f}",
+                         f"{entry[f'{mode}_all_large_delay']:.2f}"])
+    text.append(table("Lowest-delay passing settings per concept. Flow is in kg/min, hydrogen share "
+                      "is a percentage of added visits, delay is in minutes and severe events are per day.",
+                      ["Concept", "Setting", "Charging equipment", "Flow", r"H$_2$ share", "Delay", "Severe"],
+                      rows, "lllrrrr", label="tab:appf-best-designs"))
+    if both.any():
+        joint = designs.loc[both].copy()
+        joint["worst"] = joint[["mobile_all_delay_regular", "fixed_all_delay_regular"]].max(axis=1)
+        best = joint.sort_values(["worst", "design_id"]).iloc[0]
+        text.append(f"Among settings passing both concepts, {best.design_id} had the smallest "
+                    f"worst-case mean regular delay ({best.mobile_all_delay_regular:.2f} minutes "
+                    f"under mobile and {best.fixed_all_delay_regular:.2f} under fixed). Severe or "
+                    f"unfinished visits averaged {best.mobile_all_large_delay:.2f} and "
+                    f"{best.fixed_all_large_delay:.2f} per day, respectively.")
+    return text
 
 
 def records(case):
@@ -208,110 +383,6 @@ parts.append(
         "lrr",
     )
 )
-b = pd.read_csv(tables / "hypothesis_results_by_day.csv")
-h = b[(b.family == "H4") & (b.day == "2025-09-11")].iloc[0]
-parts.append(
-    f"On this timetable, assigning a vehicle at arrival changed average mobile-service wait by {h['mean']:+.2f} minutes per visit relative to assignment at service request ({int(h.n)} paired seeds)."
-)
-parts += [r"\section{Infrastructure performance across sampled settings}"]
-parts.append(
-    "The following results use the completed local, Morris and Latin hypercube experiments for the same source version as the reference days."
-)
-d = pd.read_csv(next((design / "global/lhs").glob("*/design_outcomes.csv")))
-category = np.select(
-    [
-        d.mobile_meets_limits & d.fixed_meets_limits,
-        d.mobile_meets_limits,
-        d.fixed_meets_limits,
-    ],
-    ["Both pass", "Mobile only", "Fixed only"],
-    default="Neither",
-)
-parts.append(
-    "A concept passes when its mean regular departure delay is at most 15 minutes and its mean severe-event count is below one per day. Each design averages 100 replications per concept. The four classes compare both concepts under the same sampled assumptions."
-)
-strict = {
-    c: int(
-        ((d[c + "_all_delay_regular"] <= 15) & (d[c + "_all_large_delay"] == 0)).sum()
-    )
-    for c in ("fixed", "mobile")
-}
-parts[-1] += (
-    f" Fixed servicing met both criteria in {d.fixed_meets_limits.sum()} of {len(d)} settings and mobile in {d.mobile_meets_limits.sum()}. Fixed servicing had lower regular delay in {(d.fixed_all_delay_regular < d.mobile_all_delay_regular).sum()} of {len(d)}. Requiring zero observed severe events as well as mean regular delay of at most 15 minutes gives {strict['fixed']} fixed and {strict['mobile']} mobile settings."
-)
-parts.append(
-    table(
-        "Joint classification of sampled designs.",
-        ["Class", "Designs", "Share (\\%)"],
-        [
-            [c, int((category == c).sum()), f"{100 * (category == c).mean():.1f}"]
-            for c in ["Both pass", "Mobile only", "Fixed only", "Neither"]
-        ],
-        "lrr",
-    )
-)
-for concept in ["mobile", "fixed"]:
-    d["group"] = np.where(d[concept + "_meets_limits"], "Pass", "Fail")
-    factors = (
-        [
-            ("mobile_chargers", "Mobile chargers"),
-            ("h2_tractors", "Hydrogen tractors"),
-            ("trailers", "Hydrogen trailers"),
-            ("mobile_power", "Mobile power (kW)"),
-            ("mobile_capacity", "Mobile capacity (kWh)"),
-        ]
-        if concept == "mobile"
-        else [
-            ("fixed_charger_gates", "Fixed charging stands"),
-            ("h2_rate", "Hydrogen flow (kg/min)"),
-            ("h2_phase_scale", "Hydrogen phase multiplier"),
-        ]
-    ) + [
-        ("saf_trucks", "SAF tractors"),
-        ("safety_diameter", "Outer diameter (m)"),
-        ("growth_h2_share", "Hydrogen share of growth"),
-    ]
-    rows = []
-    for k, label in factors:
-        detail = []
-        for g in ["Pass", "Fail"]:
-            arr = d.loc[d.group == g, k]
-            detail.append(f"{arr.median():.2f}" if len(arr) else "---")
-        rows.append([label, *detail])
-    parts.append(
-        table(
-            concept.title()
-            + " concept. Median inputs among passing and failing sampled designs. These are descriptive associations across jointly varied inputs.",
-            ["Input", "Passing", "Failing"],
-            rows,
-            "lrr",
-        )
-    )
-    top = d[d.group == "Pass"].nsmallest(1, concept + "_all_delay_regular")
-    if len(top):
-        t = top.iloc[0]
-        config = (
-            f"{int(t.mobile_chargers)} mobile chargers at {t.mobile_power / 1000:.2f}~MW and {t.mobile_capacity / 1000:.2f}~MWh each, {int(t.h2_tractors)} hydrogen tractors and {int(t.trailers)} hydrogen trailers"
-            if concept == "mobile"
-            else f"{int(t.fixed_charger_gates)} equipped stands at {t.fixed_power / 1000:.2f}~MW per stand and a hydrogen delivery rate of {t.h2_rate:.1f}~kg/min"
-        )
-        parts.append(
-            f"The lowest-delay passing {concept} setting, {t.design_id}, used {config}. The SAF fleet had {int(t.saf_trucks)} tractor"
-            + ("s" if t.saf_trucks != 1 else "")
-            + f". It produced {t[concept + '_all_delay_regular']:.2f} minutes of regular delay and {t[concept + '_all_large_delay']:.2f} severe events per day. Other inputs varied concurrently. This ranking applies to the sampled settings."
-        )
-cls = d.drop(columns="group").assign(outcome_class=category)
-cls.to_csv(out / "classified_designs.csv", index=False)
-best_mobile = d.loc[d.mobile_meets_limits].nsmallest(1, "mobile_all_delay_regular")
-best_fixed = d.loc[d.fixed_meets_limits].nsmallest(1, "fixed_all_delay_regular")
-if len(best_mobile) and len(best_fixed):
-    m, f = best_mobile.iloc[0], best_fixed.iloc[0]
-    criterion = (
-        " and missed the 15-minute criterion" if m.fixed_all_delay_regular > 15 else ""
-    )
-    parts.append(
-        f"At {m.design_id} the fixed concept averaged {m.fixed_all_delay_regular:.2f} minutes of regular delay{criterion}. At {f.design_id} the mobile concept averaged {f.mobile_all_delay_regular:.2f} minutes. The median number of units in a group can fall between two integers because it summarises multiple designs."
-    )
 parts.append(r"\section{Operational interaction and resource counts}")
 grid = pd.read_csv(design / "main/tables/grid_summary.csv").query(
     "metric=='all_delay_regular'"
@@ -382,36 +453,6 @@ parts.append(
         "F_resources.pdf",
         "One-factor resource-count experiments. The fixed comparator uses the case identified for each row in the study table. Counts vary one resource at a time; lines connect tested integer settings.",
     )
-)
-m = pd.read_csv(
-    next((design / "global/morris").glob("**/relative_10pct/morris_summary.csv"))
-)
-rows = []
-for (mode, k), g in m.groupby(["mode", "metric"]):
-    best = g.nlargest(1, "mu_star").iloc[0]
-    rows.append(
-        [
-            mode.title(),
-            "Regular delay" if k == "all_delay_regular" else "Severe events",
-            {
-                "h2_tractors": "Hydrogen tractors",
-                "h2_rate": "Hydrogen transfer rate",
-                "fixed_charger_gates": "Fixed charging stands",
-                "mobile_chargers": "Mobile chargers",
-            }.get(best.factor, best.factor.replace("_", " ")),
-            f"{best.mu_star:.2f}",
-        ]
-    )
-parts.append(
-    table(
-        "Leading Morris factor by concept and outcome. The elementary-effect magnitude is expressed on each outcome's scale.",
-        ["Concept", "Outcome", "Leading factor", r"Magnitude"],
-        rows,
-        "lllr",
-    )
-)
-parts.append(
-    "The design classification describes performance across joint uncertainty. The local interaction grid isolates hydrogen flow and zone size, and the resource-count sweeps vary equipment numbers individually. These experiments answer different operational questions."
 )
 CASES = {
     1: "sweep_h2_tractors_mobile_1",
@@ -544,67 +585,10 @@ third = (
 parts.append(
     f"On this timetable the second tractor reduced mean hydrogen tractor-queue time by about {queues[1] - queues[2]:.1f} minutes per regular hydrogen departure. {third} Under fixed servicing, remote taxi and waiting for RH1 accounted for about {remote:.1f} minutes per regular hydrogen departure. These elapsed-time components interact with the scheduled ground interval."
 )
-parts.append(r"\section{Six-day contrasts, gate policy and E9X deployment}")
-tables = design / "main/tables"
-dayframe = pd.read_csv(tables / "hypothesis_results_by_day.csv")
-byday = dayframe.pivot(index="day", columns="family", values="mean")
-rows = [
-    [pd.to_datetime(day).strftime("%d %b")]
-    + [f"{row[k]:.2f}" for k in ("H1 baseline", "H1 intensive", "H2", "H4", "H5")]
-    for day, row in byday.iterrows()
-]
-parts.append(
-    table(
-        "Paired mean differences in minutes by schedule. H1 is regular delay (fixed minus mobile); H2 is non-hydrogen safety wait with the 50 m zone (fixed minus mobile); H4 is mobile-service wait (arrival minus request allocation); H5 is hydrogen turnaround (fixed minus mobile).",
-        ["Date", "H1 baseline", "H1 intensive", "H2", "H4", "H5"],
-        rows,
-        "lrrrrr",
-    )
-)
-gp = pd.read_csv(tables / "gate_policy_summary.csv").query(
-    "metric=='all_delay_regular' and policy!='safety_aware'"
-)
-rows = [
-    [
-        x.mode.title(),
-        x.policy.replace("_", " "),
-        x.n,
-        f"{x.paired_change:+.2f}",
-        f"[{x.change_ci_low:+.2f}, {x.change_ci_high:+.2f}]",
-    ]
-    for x in gp.itertuples()
-]
-parts.append(
-    table(
-        "Regular delay under alternative stand assignment, relative to the safety-aware policy. The signed difference and paired 95\\% interval are in minutes per visit.",
-        ["Concept", "Alternative policy", "Pairs", "Change", "95\\% interval"],
-        rows,
-        "llrrr",
-    )
-)
-ee = pd.read_csv(tables / "elysian_deployment_effects.csv").query(
-    "metric in ['elysian_slots_delay','other_delay','elysian_slots_turnaround']"
-)
-names = {
-    "elysian_slots_delay": "Replaced visits: delay",
-    "other_delay": "Other visits: delay",
-    "elysian_slots_turnaround": "Replaced visits: turnaround",
-}
-rows = [
-    [
-        "Baseline" if x.comparison.startswith("baseline") else "Intensive",
-        names[x.metric],
-        f"{x.mean:+.2f}",
-        f"[{x.ci_low:+.2f}, {x.ci_high:+.2f}]",
-    ]
-    for x in ee.itertuples()
-]
-parts.append(
-    table(
-        "Separate two-visit E9X deployment comparison on the fixed concept. Positive differences indicate longer times with deployment. All differences are in minutes.",
-        ["Fleet", "Outcome", "Change", "95\\% interval"],
-        rows,
-        "llrr",
-    )
-)
+parts.append(r"\section{One-at-a-time local sensitivity results}\label{appf:local-detail}")
+parts.extend(local_figures(pd.read_csv(tables / "sweeps_summary.csv"), out))
+lhs_files = sorted((study / "global/lhs").glob("*/design_outcomes.csv"))
+if len(lhs_files) != 1:
+    raise ValueError(f"Expected one completed LHS design in {study / 'global/lhs'}, found {len(lhs_files)}")
+parts.extend(passing_designs(pd.read_csv(lhs_files[0]), out))
 (out / "Appendix_F.tex").write_text("\n\n".join(parts) + "\n", encoding="utf-8")
