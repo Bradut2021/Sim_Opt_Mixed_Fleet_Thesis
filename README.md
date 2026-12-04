@@ -1,11 +1,11 @@
 # Reproduce the RTHA thesis results
 
-Run the commands in PowerShell from this folder. Use a supported Python version from `pyproject.toml`; the final study ran on Windows. Activate the project environment first.
+Run these commands in PowerShell from the repository root with the project Python environment active. The study launcher uses Windows. The commands below reproduce the revised Code C hydrogen ground-task timings in Appendix B.
 
 ```powershell
 python -m pip install -e .
 python -m pip install -r requirements-analysis.txt
-$study = 'data/output/thesis_soc2095_e9x0595'
+$study = 'data/output/thesis_soc2095_e9x0595_h2_code_c_v2'
 python thesis_results.py prepare --output-dir $study
 python thesis_results.py hypotheses --run --workers 16 --output-dir $study
 python thesis_results.py local --run --workers 16 --output-dir $study
@@ -16,7 +16,7 @@ python sensitivity_tools/reference_diagnostics.py "$study/main/raw_runs" "$study
 python reference_figures.py $study
 ```
 
-The first five study commands generate the design, matched hypothesis comparisons, local sensitivity sweeps, Morris screening and screened Latin hypercube results. Run each command after the preceding command succeeds. Add `--workers N` to a simulation stage to change the number of workers. Use the same study folder throughout. Resuming a stage requires its saved code and inputs to match.
+Start this revision in a fresh study folder. The previous study captured the earlier timings in its input snapshots. Run the stages in order, continuing after each succeeds. The LHS stage selects its inputs from the completed Morris screen in the same folder. To resume an interrupted stage, repeat its command with the same folder and inputs. Change `--workers 16` to use a different worker count.
 
 The thesis figures are in `paper_figures` under the study folder. The main numerical tables are in `main/tables`. The joint design results are in `global/lhs`. Aircraft profile delays, vehicle utilisation and hydrogen ground-time tables are in `reference_diagnostics`. The reference figures use the saved flight-level archives. Keep `main/raw_runs` until you have generated the reference figures and Appendix F.
 

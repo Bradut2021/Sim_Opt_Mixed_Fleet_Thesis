@@ -94,21 +94,21 @@
       "C": {
         "galley_service_min": {
           "distribution": "triangular",
-          "minimum": 14,
-          "mode": 15,
-          "maximum": 18.75
+          "minimum": 19,
+          "mode": 20,
+          "maximum": 25
         },
         "cabin_cleaning_min": {
+          "distribution": "triangular",
+          "minimum": 9,
+          "mode": 10,
+          "maximum": 12.5
+        },
+        "unloading_min": {
           "distribution": "triangular",
           "minimum": 10,
           "mode": 11,
           "maximum": 13.75
-        },
-        "unloading_min": {
-          "distribution": "triangular",
-          "minimum": 5,
-          "mode": 6,
-          "maximum": 7.5
         },
         "loading_min": {
           "distribution": "triangular",
@@ -182,15 +182,15 @@
       "C": {
         "passenger_deboarding": {
           "distribution": "triangular",
-          "minimum": 10.25,
-          "mode": 11.25,
-          "maximum": 14.0625
+          "minimum": 9,
+          "mode": 10,
+          "maximum": 12.5
         },
         "passenger_boarding": {
           "distribution": "triangular",
-          "minimum": 16.5,
-          "mode": 17.5,
-          "maximum": 21.875
+          "minimum": 20,
+          "mode": 21,
+          "maximum": 26.5
         }
       }
     },
