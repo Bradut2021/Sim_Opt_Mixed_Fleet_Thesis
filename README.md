@@ -5,7 +5,7 @@ Run these commands in PowerShell from the repository root with the project Pytho
 ```powershell
 python -m pip install -e .
 python -m pip install -r requirements-analysis.txt
-$study = 'data/output/thesis_soc2095_e9x0595_h2_code_c_v2'
+$study = '<<your study folder name>>'
 python thesis_results.py prepare --output-dir $study
 python thesis_results.py hypotheses --run --workers 16 --output-dir $study
 python thesis_results.py local --run --workers 16 --output-dir $study
