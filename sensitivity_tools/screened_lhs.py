@@ -68,7 +68,7 @@ def coefficients(table, active, metrics, analysis):
         part = table[table["mode"] == mode]
         for metric in metrics:
             x, y = part[factors].to_numpy(), part[metric].to_numpy()
-            residual = analysis.prcc(x, y) if factors else []
+            residual = prcc(x, y) if factors else []
             for factor, r in zip(factors, residual):
                 controls = [f for f in factors if f != factor]
                 p = analysis.partial_p(r, len(part), len(controls))
