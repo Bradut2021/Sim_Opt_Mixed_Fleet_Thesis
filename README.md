@@ -43,7 +43,8 @@ python -m pip install -r requirements-verification.txt
 python -m pytest -q
 ```
 
-The 43 executable checks are in `tests/`. The verification appendix is in
+The 44 executable checks are in `tests/`, including a regression test for
+partial rank correlations in the LHS analysis. The verification appendix is in
 `verification/Model_Verification.tex`. The small fixed timetable in
 `data/input/test_flight-schedule.csv` is a verification fixture. The study
 generates its flight schedules from the supplied airport movement workbook.
