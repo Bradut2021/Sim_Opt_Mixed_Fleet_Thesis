@@ -1,0 +1,9 @@
+Key,Aircraft proxy,Service mode,Code letter,Seats,Reference range km,Study limit km,Tank screen kg,Reserve kg,Speed km/h,Taxi kg/min,Air kg/min,Battery kWh,Min SoC,Max SoC,Fixed kWh,kWh/km,SAF factor,Minimum ground min,Charge C-rate,Hydrogen propulsion,Conventional SPFC kg/J,Fuel-cell SPFC kg/J,Electric range km
+SAF189,A320neo / 737-8 class,Conventional,C,189,6300,6300,20000,1600,840,11.7,40.1,0,0,0.95,0,0,1,55,0,,0,0,0
+SAF180,A320 class,Conventional,C,180,5700,5700,20000,1600,840,11.7,40.1,0,0,0.95,0,0,1,55,0,,0,0,0
+SAF232,A321neo class,Conventional,C,232,7400,7400,23000,1800,840,11.7,40.1,0,0,0.95,0,0,1,55,0,,0,0,0
+H2-F150,Fokker Next Gen LH2 proxy,Hydrogen,C,150,2590,2590,3500,260,780,11.7,40.1,0,0,0.95,0,0,1,55,0,combustion,0,0,0
+H2-Z100,Airbus ZEROe fuel-cell proxy,Hydrogen,C,100,1850,1665,1200,180,612,8.2,24.6,0,0,0.95,0,0,1,45,0,fuel_cell,9.00E-08,2.00E-08,0
+HEART-E,"Heart ES-36, electric mission",Electric,C,36,200,200,0,0,350,0,0,1333.3333333333333,0.2,0.95,100,4.5,1,45,2.25,,0,0,200
+HEART-H,"Heart ES-36, hybrid mission",Hybrid-electric,C,36,1200,1200,4418,200,350,8.2,24.6,1333.3333333333333,0.2,0.95,100,4.5,1,45,2.25,,0,0,200
+SAF100,Embraer E190,Conventional,C,100,3300,3300,12000,1000,850,8.2,24.6,0,0,0.95,0,0,1,40,0,,0,0,0

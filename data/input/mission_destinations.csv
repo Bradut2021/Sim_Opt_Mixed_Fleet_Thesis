@@ -1,0 +1,49 @@
+iata,icao,airport,latitude,longitude,aliases
+RTM,EHRD,Rotterdam The Hague Airport,51.956902,4.43722,
+BRU,EBBR,Brussels Airport,50.901402,4.48444,Brussels;Brussel
+FRA,EDDF,Frankfurt Main Airport,50.026706,8.55835,Frankfurt
+HAM,EDDH,Hamburg Helmut Schmidt Airport,53.630402,9.98823,Hamburg
+DUS,EDDL,Düsseldorf Airport,51.289501,6.76678,Dusseldorf;Düsseldorf
+LCY,EGLC,London City Airport,51.505299,0.055278,London City
+STN,EGSS,London Stansted Airport,51.884998,0.235,London Stan.;London Stansted
+AMS,EHAM,Amsterdam Airport Schiphol,52.308601,4.76389,Amsterdam
+TFS,GCTS,Tenerife Sur Airport,28.0445,-16.5725,Tenerife
+CMN,GMMN,Mohammed V International Airport,33.3675,-7.58997,Casablanca
+NDR,GMMW,Nador Al Aaroui International Airport,34.9888,-3.02821,Nador
+AHU,GMTA,Cherif Al Idrissi Airport,35.177101,-3.83952,Al Hoceima
+DBV,LDDU,Dubrovnik Ruđer Bošković Airport,42.562247,18.265543,Dubrovnik
+PUY,LDPL,Pula Airport,44.893501,13.9222,Pula
+SPU,LDSP,Split Saint Jerome Airport,43.538898,16.298,Split
+ALC,LEAL,Alicante-Elche Miguel Hernández Airport,38.2822,-0.558156,Alicante
+BCN,LEBL,Josep Tarradellas Barcelona-El Prat Airport,41.2971,2.07846,Barcelona
+GRO,LEGE,Girona-Costa Brava Airport,41.904639,2.761774,Gerona;Girona
+IBZ,LEIB,Ibiza Airport,38.872898,1.37312,Ibiza
+AGP,LEMG,Málaga-Costa del Sol Airport,36.678234,-4.500208,Malaga;Málaga
+VLC,LEVC,Valencia Airport,39.489162,-0.480961,Valencia
+BIA,LFKB,Bastia-Poretta International airport,42.5527,9.48373,Bastia
+HER,LGIR,Heraklion International Nikos Kazantzakis Airport,35.339699,25.1803,Heraklion
+KGS,LGKO,"Kos International Airport ""Ippokratis""",36.794523,27.09115,Kos
+BGY,LIME,Il Caravaggio International Airport,45.669362,9.708851,Bergamo;Milaan - Bergamo
+FCO,LIRF,Rome–Fiumicino Leonardo da Vinci International Airport,41.804532,12.251998,Rome;Roma
+FAO,LPFR,Faro - Gago Coutinho International Airport,37.015909,-7.970939,Faro
+LIS,LPPT,Lisbon Humberto Delgado Airport,38.7813,-9.13592,Lissabon;Lisbon
+AYT,LTAI,Antalya International Airport,36.898701,30.800501,Antalya
+ASR,LTAU,Kayseri Erkilet International Airport,38.770401,35.495399,Kayseri
+ADB,LTBJ,Adnan Menderes International Airport,38.2924,27.157,Izmir
+SAW,LTFJ,Istanbul Sabiha Gökçen International Airport,40.898602,29.3092,Istanbul
+LPA,GCLP,Gran Canaria Airport,27.9319,-15.3866,Gran Canaria;Las Palmas
+SVQ,LEZL,Seville Airport,37.417999,-5.89311,Sevilla;Seville
+TNG,GMTT,Tangier Ibn Battuta Airport,35.731741,-5.921459,Tanger;Tangier
+BDS,LIBR,Brindisi Airport,40.6576,17.947001,Brindisi
+FEZ,GMFF,Fes-Saiss Airport,33.927299,-4.97796,Fez;Fes;Fès
+LEI,LEAM,Almeria Airport,36.843899,-2.3701,Almeria;Almería
+ZAD,LDZD,Zadar Airport,44.096986,15.353565,Zadar
+EGC,LFBE,Bergerac Dordogne Perigord Airport,44.825298,0.518611,Bergerac
+PMI,LEPA,Palma de Mallorca Airport,39.551701,2.73881,Palma;Palma de Mallorca
+SZG,LOWS,Salzburg Airport W. A. Mozart,47.793301,13.0043,Salzburg
+CFU,LGKR,Corfu International Airport Ioannis Kapodistrias,39.60145,19.912179,Corfu;Kerkyra
+TLN,LFTH,Toulon-Hyeres Airport,43.097301,6.14603,Toulon;Toulon-Hyeres
+TRS,LIPQ,Trieste Airport,45.827862,13.466672,Trieste
+PMO,LICJ,Palermo Falcone Borsellino Airport,38.175999,13.091,Palermo
+RHO,LGRP,Rhodes Diagoras International Airport,36.405399,28.086201,Rhodos;Rhodes
+AAL,EKYT,Aalborg Airport,57.092789,9.849164,Aalborg
