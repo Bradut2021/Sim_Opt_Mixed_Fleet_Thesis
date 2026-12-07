@@ -160,9 +160,9 @@
         },
         "passenger_boarding": {
           "distribution": "triangular",
-          "minimum": 6.5,
-          "mode": 7.5,
-          "maximum": 9.375
+          "minimum": 10,
+          "mode": 10.5,
+          "maximum": 13.25
         }
       },
       "B": {
@@ -174,9 +174,9 @@
         },
         "passenger_boarding": {
           "distribution": "triangular",
-          "minimum": 10.25,
-          "mode": 11.25,
-          "maximum": 14.0625
+          "minimum": 15,
+          "mode": 15.75,
+          "maximum": 19.875
         }
       },
       "C": {
